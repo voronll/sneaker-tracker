@@ -1,0 +1,24 @@
+# Postgres de desenvolvimento.
+# Com o módulo spring-boot-docker-compose, o `./gradlew bootRun` sobe este
+# serviço sozinho e configura o datasource automaticamente.
+# Também dá pra subir manualmente: `docker compose up -d`
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: sneaker-tracker-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sneaker_tracker}
+      POSTGRES_USER: ${POSTGRES_USER:-sneaker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sneaker}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
